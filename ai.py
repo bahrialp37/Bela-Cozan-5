@@ -1,3 +1,8 @@
+import streamlit as st
+from google import genai
+from google.genai import types
+
+# Sayfa tasarımı
 st.set_page_config(page_title="Bela çözen 5", page_icon="🏴‍☠️")
 st.markdown("""
     <style>
@@ -111,10 +116,13 @@ for message in st.session_state.messages:
 
 
 def stream_gemini_response(chat, user_prompt: str):
-    for chunk in chat.send_message_stream(user_prompt):
-        text = getattr(chunk, "text", None)
-        if text:
-            yield text
+    try:
+        for chunk in chat.send_message_stream(user_prompt):
+            text = getattr(chunk, "text", None)
+            if text:
+                yield text
+    except Exception:
+        yield "\n\n⚠️ Sensörlerde kısa bir bağlantı dalgalanması oldu! Birkaç saniye sonra tekrar dener misin?"
 
 
 if prompt := st.chat_input("Bela çözen 5'ya bir görev ver veya soru sor..."):
@@ -126,5 +134,4 @@ if prompt := st.chat_input("Bela çözen 5'ya bir görev ver veya soru sor..."):
             stream_gemini_response(st.session_state.chat, prompt)
         )
 
-    st.session_state.messages.append({"role": "assistant", "content": full_response})
     st.session_state.messages.append({"role": "assistant", "content": full_response})
