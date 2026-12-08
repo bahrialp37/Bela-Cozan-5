@@ -1,7 +1,3 @@
-import streamlit as st
-import google.generativeai as genai
-
-# Sayfa tasarımı
 st.set_page_config(page_title="Bela çözen 5", page_icon="🏴‍☠️")
 st.markdown("""
     <style>
@@ -42,7 +38,7 @@ st.markdown("""
     }
 
     /* ==========================================
-       3. SOHBET GİRİŞ ÇUBUĞU (CHAT INPUT) RENKLERİ
+       3. SOHBET GİRİŞ ÇUĞUĞU (CHAT INPUT) RENKLERİ
        ========================================== */
     .stChatInputContainer input, [data-testid="stChatInput"] {
         background-color: #1e2530 !important;
@@ -90,44 +86,45 @@ YANIT ŞABLONUN (Her mesajında bu sırayı takip et):
 3. Şablon Kod: Sadece kullanacağı komutun yapısını kısa bir kod bloğunda göster (tam kodu değil).
 4. Harekete Geçirici Soru: Yanıtının en sonunda, kodu kendi projesine uyarlaması"""
 
+MODEL_NAME = "gemini-3.1-flash-lite"
+
 
 @st.cache_resource
-def get_model(api_key: str, instruction: str):
-    genai.configure(api_key=api_key)
-    return genai.GenerativeModel(
-        model_name="gemini-3.1-flash-lite",
-        system_instruction=instruction,
-    )
+def get_client(api_key: str) -> genai.Client:
+    return genai.Client(api_key=api_key)
 
 
-model = get_model(st.secrets["API_KEY"], sistem_komutu)
+client = get_client(st.secrets["API_KEY"])
 
-# Sohbet hafızasını başlatma
 if "messages" not in st.session_state:
     st.session_state.messages = []
-    st.session_state.chat_session = model.start_chat(history=[])
+    st.session_state.chat = client.chats.create(
+        model=MODEL_NAME,
+        config=types.GenerateContentConfig(
+            system_instruction=sistem_komutu,
+        ),
+    )
 
-# Sayfa yenilendiğinde eski mesajları ekranda gösterme
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
 
 
-def stream_gemini_response(chat_session, user_prompt: str):
-    response_stream = chat_session.send_message(user_prompt, stream=True)
-    for chunk in response_stream:
-        if chunk.text:
-            yield chunk.text
+def stream_gemini_response(chat, user_prompt: str):
+    for chunk in chat.send_message_stream(user_prompt):
+        text = getattr(chunk, "text", None)
+        if text:
+            yield text
 
 
-# Kullanıcıdan yeni mesaj alma çubuğu
 if prompt := st.chat_input("Bela çözen 5'ya bir görev ver veya soru sor..."):
     st.chat_message("user").markdown(prompt)
     st.session_state.messages.append({"role": "user", "content": prompt})
 
     with st.chat_message("assistant"):
         full_response = st.write_stream(
-            stream_gemini_response(st.session_state.chat_session, prompt)
+            stream_gemini_response(st.session_state.chat, prompt)
         )
 
+    st.session_state.messages.append({"role": "assistant", "content": full_response})
     st.session_state.messages.append({"role": "assistant", "content": full_response})
