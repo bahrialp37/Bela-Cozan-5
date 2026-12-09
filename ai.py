@@ -8,249 +8,25 @@ from groq import Groq
 st.set_page_config(page_title="Bela çözen 5", page_icon="🏴‍☠️")
 st.markdown("""
     <style>
-    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Plus+Jakarta+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
 
     /* ==========================================
-       1. SİBER KORUMA AJANI ARKA PLANI (Tactical Grid & Radar Glow)
+       1. KABADAYI GECE KAHVESİ & BORDO KADİFE ARKA PLAN
        ========================================== */
     .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
-        font-family: 'Space Grotesk', sans-serif !important;
-        background-color: #030712 !important;
+        font-family: 'Plus Jakarta Sans', sans-serif !important;
+        background-color: #0d0708 !important;
         background-image: 
-            radial-gradient(circle at 12% 18%, rgba(6, 182, 212, 0.16) 0%, transparent 42%),
-            radial-gradient(circle at 88% 82%, rgba(16, 185, 129, 0.14) 0%, transparent 45%),
-            linear-gradient(rgba(6, 182, 212, 0.045) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(6, 182, 212, 0.045) 1px, transparent 1px) !important;
-        background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px !important;
+            radial-gradient(circle at 18% 15%, rgba(153, 27, 27, 0.34) 0%, transparent 45%),
+            radial-gradient(circle at 85% 85%, rgba(217, 119, 6, 0.22) 0%, transparent 48%),
+            repeating-linear-gradient(45deg, rgba(245, 158, 11, 0.025) 0px, rgba(245, 158, 11, 0.025) 1px, transparent 1px, transparent 14px) !important;
         background-attachment: fixed !important;
     }
 
-    /* Üst Header ve Alt Sohbet Alanı */
     header[data-testid="stHeader"] {
-        background: rgba(3, 7, 18, 0.78) !important;
-        backdrop-filter: blur(12px) !important;
-        border-bottom: 1px solid rgba(6, 182, 212, 0.22) !important;
-    }
-    [data-testid="stBottom"], [data-testid="stBottomBlockContainer"] {
-        background: linear-gradient(to top, rgba(3, 7, 18, 0.96) 65%, transparent 100%) !important;
-        padding-bottom: 15px !important;
-    }
-
-    /* ==========================================
-       2. KOMUTA MERKEZİ BAŞLIĞI VE TİPOGRAFİ
-       ========================================== */
-    h1 {
-        font-family: 'JetBrains Mono', monospace !important;
-        background: linear-gradient(90deg, rgba(6, 182, 212, 0.14), rgba(16, 185, 129, 0.06)) !important;
-        border: 1px solid rgba(6, 182, 212, 0.45) !important;
-        border-left: 6px solid #06b6d4 !important;
-        border-radius: 12px !important;
-        padding: 16px 22px !important;
-        color: #ecfeff !important;
-        font-weight: 700 !important;
-        letter-spacing: 0.5px !important;
-        text-shadow: 0 0 16px rgba(6, 182, 212, 0.65) !important;
-        box-shadow: 0 0 28px rgba(6, 182, 212, 0.15), inset 0 0 12px rgba(6, 182, 212, 0.1) !important;
-        margin-bottom: 22px !important;
-    }
-
-    h2, h3 {
-        color: #22d3ee !important;
-        font-family: 'JetBrains Mono', monospace !important;
-    }
-
-    /* ==========================================
-       3. SİLAH PATLATAN DÜŞÜNME ANİMASYONU (Yedi Bela Hüsnü)
-       ========================================== */
-    @keyframes gunRecoil {
-        0%, 100% {
-            transform: rotate(0deg) translateX(0px);
-        }
-        25% {
-            transform: rotate(18deg) translateX(4px) scale(1.08);
-        }
-        50% {
-            transform: rotate(-4deg) translateX(-1px);
-        }
-    }
-
-    @keyframes muzzleBlast {
-        0%, 15% {
-            opacity: 0;
-            transform: translateX(-8px) scale(0.4);
-        }
-        30% {
-            opacity: 1;
-            transform: translateX(0px) scale(1.3);
-        }
-        65% {
-            opacity: 0.9;
-            transform: translateX(16px) scale(1);
-        }
-        100% {
-            opacity: 0;
-            transform: translateX(28px) scale(0.6);
-        }
-    }
-
-    .husnu-loader {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 10px 16px;
-        background: linear-gradient(90deg, rgba(239, 68, 68, 0.18), rgba(6, 182, 212, 0.12));
-        border: 1px dashed rgba(239, 68, 68, 0.55);
-        border-radius: 12px;
-        width: fit-content;
-    }
-
-    .gun-emoji {
-        display: inline-block;
-        font-size: 1.45rem;
-        transform-origin: bottom right;
-        animation: gunRecoil 0.55s infinite ease-out;
-    }
-
-    .blast-emoji {
-        display: inline-block;
-        font-size: 1.25rem;
-        animation: muzzleBlast 0.55s infinite ease-out;
-        filter: drop-shadow(0 0 8px #ef4444);
-    }
-
-    .husnu-text {
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 0.92rem;
-        font-weight: 700;
-        color: #fca5a5;
-        letter-spacing: 0.4px;
-        margin-left: 10px;
-        text-shadow: 0 0 10px rgba(239, 68, 68, 0.45);
-    }
-
-    /* ==========================================
-       4. SİBER TERMİNAL SOHBET GİRİŞ ÇUBUĞU
-       ========================================== */
-    [data-testid="stChatInput"],
-    [data-testid="stChatInput"] > div {
-        background-color: rgba(15, 23, 42, 0.95) !important;
-        border: 1.5px solid #06b6d4 !important;
-        border-radius: 14px !important;
-        box-shadow: 0 0 20px rgba(6, 182, 212, 0.22) !important;
-        transition: all 0.25s ease !important;
-    }
-
-    [data-testid="stChatInput"]:focus-within {
-        border-color: #10b981 !important;
-        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25), 0 0 26px rgba(6, 182, 212, 0.35) !important;
-    }
-
-    [data-testid="stChatInput"] textarea,
-    [data-testid="stChatInput"] input {
-        font-family: 'JetBrains Mono', monospace !important;
-        color: #34d399 !important;
-        -webkit-text-fill-color: #34d399 !important;
-        font-weight: 600 !important;
-        font-size: 0.98rem !important;
-        caret-color: #22d3ee !important;
-    }
-
-    [data-testid="stChatInput"] textarea::placeholder,
-    [data-testid="stChatInput"] input::placeholder {
-        color: #64748b !important;
-        -webkit-text-fill-color: #64748b !important;
-    }
-
-    [data-testid="stChatInputSubmitButton"],
-    [data-testid="stChatInput"] button {
-        background-color: rgba(6, 182, 212, 0.18) !important;
-        color: #22d3ee !important;
-        border-radius: 10px !important;
-    }
-    [data-testid="stChatInputSubmitButton"]:hover,
-    [data-testid="stChatInput"] button:hover {
-        background-color: #06b6d4 !important;
-        color: #030712 !important;
-    }
-
-    /* ==========================================
-       5. HUD / BUZLU CAM MESAJ BALONLARI
-       ========================================== */
-    [data-testid="stChatMessage"] {
-        border-radius: 14px !important;
-        padding: 15px 18px !important;
-        margin-bottom: 12px !important;
-        backdrop-filter: blur(12px) !important;
-    }
-
-    [data-testid="stChatMessage"]:nth-child(odd) {
-        background: linear-gradient(135deg, rgba(6, 182, 212, 0.18), rgba(15, 23, 42, 0.88)) !important;
-        border: 1px solid rgba(34, 211, 238, 0.4) !important;
-        border-right: 4px solid #22d3ee !important;
-        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35) !important;
-    }
-
-    [data-testid="stChatMessage"]:nth-child(odd) .stMarkdown,
-    [data-testid="stChatMessage"]:nth-child(odd) p,
-    [data-testid="stChatMessage"]:nth-child(odd) span {
-        color: #ecfeff !important;
-        font-weight: 500 !important;
-    }
-
-    [data-testid="stChatMessage"]:nth-child(even) {
-        background: rgba(9, 14, 28, 0.92) !important;
-        border: 1px solid rgba(16, 185, 129, 0.35) !important;
-        border-left: 4px solid #10b981 !important;
-        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45) !important;
-    }
-
-    [data-testid="stChatMessage"]:nth-child(even) .stMarkdown,
-    [data-testid="stChatMessage"]:nth-child(even) p,
-    [data-testid="stChatMessage"]:nth-child(even) li,
-    [data-testid="stChatMessage"]:nth-child(even) span {
-        color: #e2e8f0 !important;
-        line-height: 1.65;
-    }
-
-    [data-testid="stChatMessage"] pre {
-        background-color: #020617 !important;
-        border: 1px solid rgba(34, 211, 238, 0.35) !important;
-        border-radius: 10px !important;
-        box-shadow: inset 0 0 14px rgba(6, 182, 212, 0.08) !important;
-    }
-
-    [data-testid="stChatMessage"] code {
-        font-family: 'JetBrains Mono', monospace !important;
-        color: #34d399 !important;
-    }
-
-    [data-testid="stCaptionContainer"] p {
-        font-family: 'JetBrains Mono', monospace !important;
-        color: #38bdf8 !important;
-        font-size: 0.78rem !important;
-    }
-
-    section[data-testid="stSidebar"] {
-        background: linear-gradient(180deg, #030712 0%, #0b1324 100%) !important;
-        border-right: 1px solid rgba(6, 182, 212, 0.25) !important;
-    }
-    section[data-testid="stSidebar"] * {
-        color: #e2e8f0 !important;
-    }
-    section[data-testid="stSidebar"] button {
-        background: rgba(6, 182, 212, 0.16) !important;
-        border: 1px solid #06b6d4 !important;
-        color: #22d3ee !important;
-        border-radius: 10px !important;
-        font-family: 'JetBrains Mono', monospace !important;
-        font-weight: 600 !important;
-    }
-    section[data-testid="stSidebar"] button:hover {
-        background: #06b6d4 !important;
-        color: #030712 !important;
-    }
-    </style>
-""", unsafe_allow_html=True)
+        background: rgba(13, 7, 8, 0.82) !important;
+        backdrop-filter: blur(10px) !important;
+        border-bottom: 1px solid rgba(2
 st.title("🏴‍☠️ Bela çözen 5: Arduino Eğitmeni")
 
 # Esnek Secret Okuyucu (Büyük/küçük harf duyarsız)
