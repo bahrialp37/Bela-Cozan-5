@@ -60,7 +60,76 @@ st.markdown("""
     }
 
     /* ==========================================
-       3. SİBER TERMİNAL SOHBET GİRİŞ ÇUBUĞU
+       3. SİLAH PATLATAN DÜŞÜNME ANİMASYONU (Yedi Bela Hüsnü)
+       ========================================== */
+    @keyframes gunRecoil {
+        0%, 100% {
+            transform: rotate(0deg) translateX(0px);
+        }
+        25% {
+            transform: rotate(18deg) translateX(4px) scale(1.08);
+        }
+        50% {
+            transform: rotate(-4deg) translateX(-1px);
+        }
+    }
+
+    @keyframes muzzleBlast {
+        0%, 15% {
+            opacity: 0;
+            transform: translateX(-8px) scale(0.4);
+        }
+        30% {
+            opacity: 1;
+            transform: translateX(0px) scale(1.3);
+        }
+        65% {
+            opacity: 0.9;
+            transform: translateX(16px) scale(1);
+        }
+        100% {
+            opacity: 0;
+            transform: translateX(28px) scale(0.6);
+        }
+    }
+
+    .husnu-loader {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 16px;
+        background: linear-gradient(90deg, rgba(239, 68, 68, 0.18), rgba(6, 182, 212, 0.12));
+        border: 1px dashed rgba(239, 68, 68, 0.55);
+        border-radius: 12px;
+        width: fit-content;
+    }
+
+    .gun-emoji {
+        display: inline-block;
+        font-size: 1.45rem;
+        transform-origin: bottom right;
+        animation: gunRecoil 0.55s infinite ease-out;
+    }
+
+    .blast-emoji {
+        display: inline-block;
+        font-size: 1.25rem;
+        animation: muzzleBlast 0.55s infinite ease-out;
+        filter: drop-shadow(0 0 8px #ef4444);
+    }
+
+    .husnu-text {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: #fca5a5;
+        letter-spacing: 0.4px;
+        margin-left: 10px;
+        text-shadow: 0 0 10px rgba(239, 68, 68, 0.45);
+    }
+
+    /* ==========================================
+       4. SİBER TERMİNAL SOHBET GİRİŞ ÇUBUĞU
        ========================================== */
     [data-testid="stChatInput"],
     [data-testid="stChatInput"] > div {
@@ -76,7 +145,6 @@ st.markdown("""
         box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25), 0 0 26px rgba(6, 182, 212, 0.35) !important;
     }
 
-    /* Kullanıcının yazdığı komut metni: Parlak siber yeşil/camgöbeği */
     [data-testid="stChatInput"] textarea,
     [data-testid="stChatInput"] input {
         font-family: 'JetBrains Mono', monospace !important;
@@ -106,7 +174,7 @@ st.markdown("""
     }
 
     /* ==========================================
-       4. HUD / BUZLU CAM MESAJ BALONLARI
+       5. HUD / BUZLU CAM MESAJ BALONLARI
        ========================================== */
     [data-testid="stChatMessage"] {
         border-radius: 14px !important;
@@ -115,7 +183,6 @@ st.markdown("""
         backdrop-filter: blur(12px) !important;
     }
 
-    /* Kullanıcı (Ajan Operatörü) Mesaj Balonu */
     [data-testid="stChatMessage"]:nth-child(odd) {
         background: linear-gradient(135deg, rgba(6, 182, 212, 0.18), rgba(15, 23, 42, 0.88)) !important;
         border: 1px solid rgba(34, 211, 238, 0.4) !important;
@@ -130,7 +197,6 @@ st.markdown("""
         font-weight: 500 !important;
     }
 
-    /* Asistan (Siber Koruma Ajanı) Mesaj Balonu */
     [data-testid="stChatMessage"]:nth-child(even) {
         background: rgba(9, 14, 28, 0.92) !important;
         border: 1px solid rgba(16, 185, 129, 0.35) !important;
@@ -146,7 +212,6 @@ st.markdown("""
         line-height: 1.65;
     }
 
-    /* Kod blokları ve satır içi kodlar */
     [data-testid="stChatMessage"] pre {
         background-color: #020617 !important;
         border: 1px solid rgba(34, 211, 238, 0.35) !important;
@@ -159,14 +224,12 @@ st.markdown("""
         color: #34d399 !important;
     }
 
-    /* Model ve token telemetri bilgisi (st.caption) */
     [data-testid="stCaptionContainer"] p {
         font-family: 'JetBrains Mono', monospace !important;
         color: #38bdf8 !important;
         font-size: 0.78rem !important;
     }
 
-    /* Yan Menü (Kontrol Paneli) */
     section[data-testid="stSidebar"] {
         background: linear-gradient(180deg, #030712 0%, #0b1324 100%) !important;
         border-right: 1px solid rgba(6, 182, 212, 0.25) !important;
@@ -267,8 +330,8 @@ for message in st.session_state.messages:
         if message["role"] == "assistant" and message.get("meta"):
             st.caption(message["meta"])
 
-# Çapraz yedekli (Fallback) akış fonksiyonu
-def get_response_stream(recent_messages):
+# Çapraz yedekli (Fallback) akış fonksiyonu — İlk kelime gelene kadar animasyon görünür
+def get_response_stream(recent_messages, loader_placeholder):
     st.session_state.last_tokens = ""
     simdi = time.time()
 
@@ -302,7 +365,9 @@ def get_response_stream(recent_messages):
                 st.session_state.last_model = f"Gemini ({model_name})"
                 for chunk in stream:
                     if chunk.text:
-                        basladi = True
+                        if not basladi:
+                            loader_placeholder.empty()
+                            basladi = True
                         yield chunk.text
                     if getattr(chunk, "usage_metadata", None) and chunk.usage_metadata.prompt_token_count:
                         in_tok = chunk.usage_metadata.prompt_token_count
@@ -329,7 +394,9 @@ def get_response_stream(recent_messages):
                 st.session_state.last_model = f"Groq ({model_name})"
                 for chunk in stream:
                     if chunk.choices and chunk.choices[0].delta.content:
-                        basladi = True
+                        if not basladi:
+                            loader_placeholder.empty()
+                            basladi = True
                         yield chunk.choices[0].delta.content
                     x_groq = getattr(chunk, "x_groq", None)
                     usage = getattr(x_groq, "usage", None) if x_groq else getattr(chunk, "usage", None)
@@ -346,6 +413,7 @@ def get_response_stream(recent_messages):
                 return
             continue
 
+    loader_placeholder.empty()
     st.session_state.last_model = "Tüm modeller dolu"
     yield "⚠️ Havyalar biraz fazla ısındı! Devrelerin soğuması için 30 saniye bekleyip sorunu tekrar sorar mısın?"
 
@@ -361,7 +429,18 @@ if prompt := st.chat_input("Bela çözen 5'e bir görev ver veya soru sor..."):
     ]
 
     with st.chat_message("assistant"):
-        full_response = st.write_stream(get_response_stream(son_mesajlar))
+        loader_box = st.empty()
+        loader_box.markdown(
+            """
+            <div class="husnu-loader">
+                <span class="blast-emoji">💥</span>
+                <span class="gun-emoji">🔫</span>
+                <span class="husnu-text">Yedi Bela Hüsnü Düşünüyor...</span>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        full_response = st.write_stream(get_response_stream(son_mesajlar, loader_box))
         model_info = st.session_state.get("last_model", "")
         token_info = st.session_state.get("last_tokens", "")
         meta_bilgi = f"⚡ Yanıtlayan: {model_info}" + (f"  •  📊 {token_info}" if token_info else "")
