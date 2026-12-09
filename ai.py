@@ -29,8 +29,165 @@ st.markdown("""
     header[data-testid="stHeader"] {
         background: rgba(3, 7, 18, 0.78) !important;
         backdrop-filter: blur(12px) !important;
-        border-bottom: 1px solid rgba(6
+        border-bottom: 1px solid rgba(6, 182, 212, 0.22) !important;
+    }
+    [data-testid="stBottom"], [data-testid="stBottomBlockContainer"] {
+        background: linear-gradient(to top, rgba(3, 7, 18, 0.96) 65%, transparent 100%) !important;
+        padding-bottom: 15px !important;
+    }
 
+    /* ==========================================
+       2. KOMUTA MERKEZİ BAŞLIĞI VE TİPOGRAFİ
+       ========================================== */
+    h1 {
+        font-family: 'JetBrains Mono', monospace !important;
+        background: linear-gradient(90deg, rgba(6, 182, 212, 0.14), rgba(16, 185, 129, 0.06)) !important;
+        border: 1px solid rgba(6, 182, 212, 0.45) !important;
+        border-left: 6px solid #06b6d4 !important;
+        border-radius: 12px !important;
+        padding: 16px 22px !important;
+        color: #ecfeff !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.5px !important;
+        text-shadow: 0 0 16px rgba(6, 182, 212, 0.65) !important;
+        box-shadow: 0 0 28px rgba(6, 182, 212, 0.15), inset 0 0 12px rgba(6, 182, 212, 0.1) !important;
+        margin-bottom: 22px !important;
+    }
+
+    h2, h3 {
+        color: #22d3ee !important;
+        font-family: 'JetBrains Mono', monospace !important;
+    }
+
+    /* ==========================================
+       3. SİBER TERMİNAL SOHBET GİRİŞ ÇUBUĞU
+       ========================================== */
+    [data-testid="stChatInput"],
+    [data-testid="stChatInput"] > div {
+        background-color: rgba(15, 23, 42, 0.95) !important;
+        border: 1.5px solid #06b6d4 !important;
+        border-radius: 14px !important;
+        box-shadow: 0 0 20px rgba(6, 182, 212, 0.22) !important;
+        transition: all 0.25s ease !important;
+    }
+
+    [data-testid="stChatInput"]:focus-within {
+        border-color: #10b981 !important;
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25), 0 0 26px rgba(6, 182, 212, 0.35) !important;
+    }
+
+    /* Kullanıcının yazdığı komut metni: Parlak siber yeşil/camgöbeği */
+    [data-testid="stChatInput"] textarea,
+    [data-testid="stChatInput"] input {
+        font-family: 'JetBrains Mono', monospace !important;
+        color: #34d399 !important;
+        -webkit-text-fill-color: #34d399 !important;
+        font-weight: 600 !important;
+        font-size: 0.98rem !important;
+        caret-color: #22d3ee !important;
+    }
+
+    [data-testid="stChatInput"] textarea::placeholder,
+    [data-testid="stChatInput"] input::placeholder {
+        color: #64748b !important;
+        -webkit-text-fill-color: #64748b !important;
+    }
+
+    [data-testid="stChatInputSubmitButton"],
+    [data-testid="stChatInput"] button {
+        background-color: rgba(6, 182, 212, 0.18) !important;
+        color: #22d3ee !important;
+        border-radius: 10px !important;
+    }
+    [data-testid="stChatInputSubmitButton"]:hover,
+    [data-testid="stChatInput"] button:hover {
+        background-color: #06b6d4 !important;
+        color: #030712 !important;
+    }
+
+    /* ==========================================
+       4. HUD / BUZLU CAM MESAJ BALONLARI
+       ========================================== */
+    [data-testid="stChatMessage"] {
+        border-radius: 14px !important;
+        padding: 15px 18px !important;
+        margin-bottom: 12px !important;
+        backdrop-filter: blur(12px) !important;
+    }
+
+    /* Kullanıcı (Ajan Operatörü) Mesaj Balonu */
+    [data-testid="stChatMessage"]:nth-child(odd) {
+        background: linear-gradient(135deg, rgba(6, 182, 212, 0.18), rgba(15, 23, 42, 0.88)) !important;
+        border: 1px solid rgba(34, 211, 238, 0.4) !important;
+        border-right: 4px solid #22d3ee !important;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35) !important;
+    }
+
+    [data-testid="stChatMessage"]:nth-child(odd) .stMarkdown,
+    [data-testid="stChatMessage"]:nth-child(odd) p,
+    [data-testid="stChatMessage"]:nth-child(odd) span {
+        color: #ecfeff !important;
+        font-weight: 500 !important;
+    }
+
+    /* Asistan (Siber Koruma Ajanı) Mesaj Balonu */
+    [data-testid="stChatMessage"]:nth-child(even) {
+        background: rgba(9, 14, 28, 0.92) !important;
+        border: 1px solid rgba(16, 185, 129, 0.35) !important;
+        border-left: 4px solid #10b981 !important;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45) !important;
+    }
+
+    [data-testid="stChatMessage"]:nth-child(even) .stMarkdown,
+    [data-testid="stChatMessage"]:nth-child(even) p,
+    [data-testid="stChatMessage"]:nth-child(even) li,
+    [data-testid="stChatMessage"]:nth-child(even) span {
+        color: #e2e8f0 !important;
+        line-height: 1.65;
+    }
+
+    /* Kod blokları ve satır içi kodlar */
+    [data-testid="stChatMessage"] pre {
+        background-color: #020617 !important;
+        border: 1px solid rgba(34, 211, 238, 0.35) !important;
+        border-radius: 10px !important;
+        box-shadow: inset 0 0 14px rgba(6, 182, 212, 0.08) !important;
+    }
+
+    [data-testid="stChatMessage"] code {
+        font-family: 'JetBrains Mono', monospace !important;
+        color: #34d399 !important;
+    }
+
+    /* Model ve token telemetri bilgisi (st.caption) */
+    [data-testid="stCaptionContainer"] p {
+        font-family: 'JetBrains Mono', monospace !important;
+        color: #38bdf8 !important;
+        font-size: 0.78rem !important;
+    }
+
+    /* Yan Menü (Kontrol Paneli) */
+    section[data-testid="stSidebar"] {
+        background: linear-gradient(180deg, #030712 0%, #0b1324 100%) !important;
+        border-right: 1px solid rgba(6, 182, 212, 0.25) !important;
+    }
+    section[data-testid="stSidebar"] * {
+        color: #e2e8f0 !important;
+    }
+    section[data-testid="stSidebar"] button {
+        background: rgba(6, 182, 212, 0.16) !important;
+        border: 1px solid #06b6d4 !important;
+        color: #22d3ee !important;
+        border-radius: 10px !important;
+        font-family: 'JetBrains Mono', monospace !important;
+        font-weight: 600 !important;
+    }
+    section[data-testid="stSidebar"] button:hover {
+        background: #06b6d4 !important;
+        color: #030712 !important;
+    }
+    </style>
+""", unsafe_allow_html=True)
 st.title("🏴‍☠️ Bela çözen 5: Arduino Eğitmeni")
 
 # Esnek Secret Okuyucu (Büyük/küçük harf duyarsız)
