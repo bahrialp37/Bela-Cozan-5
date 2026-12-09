@@ -26,7 +26,204 @@ st.markdown("""
     header[data-testid="stHeader"] {
         background: rgba(13, 7, 8, 0.82) !important;
         backdrop-filter: blur(10px) !important;
-        border-bottom: 1px solid rgba(2
+        border-bottom: 1px solid rgba(245, 158, 11, 0.28) !important;
+    }
+
+    [data-testid="stBottom"], [data-testid="stBottomBlockContainer"] {
+        background: linear-gradient(to top, rgba(13, 7, 8, 0.96) 65%, transparent 100%) !important;
+        padding-bottom: 15px !important;
+    }
+
+    /* ==========================================
+       2. YEŞİLÇAM AFİŞİ & ALTIN VARAKLI BAŞLIK
+       ========================================== */
+    h1 {
+        font-family: 'Cinzel', serif !important;
+        background: linear-gradient(90deg, rgba(69, 10, 10, 0.92), rgba(127, 29, 29, 0.72), rgba(28, 16, 12, 0.92)) !important;
+        border: 1.5px solid rgba(245, 158, 11, 0.55) !important;
+        border-left: 7px solid #f59e0b !important;
+        border-radius: 14px !important;
+        padding: 16px 24px !important;
+        color: #fef3c7 !important;
+        font-weight: 900 !important;
+        letter-spacing: 1px !important;
+        text-shadow: 0 2px 12px rgba(245, 158, 11, 0.5), 0 3px 6px rgba(0, 0, 0, 0.85) !important;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65), inset 0 0 18px rgba(245, 158, 11, 0.14) !important;
+        margin-bottom: 22px !important;
+    }
+
+    h2, h3 {
+        font-family: 'Cinzel', serif !important;
+        color: #fbbf24 !important;
+        letter-spacing: 0.5px;
+    }
+
+    /* ==========================================
+       3. SİLAH PATLATAN DÜŞÜNME ANİMASYONU (Yedi Bela Hüsnü)
+       ========================================== */
+    @keyframes gunRecoil {
+        0%, 100% { transform: rotate(0deg) translateX(0px); }
+        25% { transform: rotate(18deg) translateX(4px) scale(1.08); }
+        50% { transform: rotate(-4deg) translateX(-1px); }
+    }
+
+    @keyframes muzzleBlast {
+        0%, 15% { opacity: 0; transform: translateX(-8px) scale(0.4); }
+        30% { opacity: 1; transform: translateX(0px) scale(1.3); }
+        65% { opacity: 0.9; transform: translateX(16px) scale(1); }
+        100% { opacity: 0; transform: translateX(28px) scale(0.6); }
+    }
+
+    .husnu-loader {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 18px;
+        background: linear-gradient(90deg, rgba(127, 29, 29, 0.45), rgba(28, 16, 12, 0.85));
+        border: 1px solid rgba(245, 158, 11, 0.55);
+        border-radius: 12px;
+        width: fit-content;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+    }
+
+    .gun-emoji {
+        display: inline-block;
+        font-size: 1.45rem;
+        transform-origin: bottom right;
+        animation: gunRecoil 0.55s infinite ease-out;
+    }
+
+    .blast-emoji {
+        display: inline-block;
+        font-size: 1.25rem;
+        animation: muzzleBlast 0.55s infinite ease-out;
+        filter: drop-shadow(0 0 8px #f59e0b);
+    }
+
+    .husnu-text {
+        font-family: 'Cinzel', serif;
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #fde68a;
+        letter-spacing: 0.5px;
+        margin-left: 10px;
+        text-shadow: 0 0 10px rgba(245, 158, 11, 0.45);
+    }
+
+    /* ==========================================
+       4. KEHRİBAR & BORDO SOHBET GİRİŞ ÇUBUĞU
+       ========================================== */
+    [data-testid="stChatInput"],
+    [data-testid="stChatInput"] > div {
+        background: linear-gradient(135deg, #241214, #170d0e) !important;
+        border: 1.5px solid #d97706 !important;
+        border-radius: 14px !important;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55), 0 0 16px rgba(217, 119, 6, 0.2) !important;
+        transition: all 0.25s ease !important;
+    }
+
+    [data-testid="stChatInput"]:focus-within {
+        border-color: #fbbf24 !important;
+        box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.28), 0 8px 28px rgba(153, 27, 27, 0.35) !important;
+    }
+
+    /* Kullanıcının yazdığı yazı: Altın kehribar rengi */
+    [data-testid="stChatInput"] textarea,
+    [data-testid="stChatInput"] input {
+        color: #fde68a !important;
+        -webkit-text-fill-color: #fde68a !important;
+        font-weight: 600 !important;
+        font-size: 1rem !important;
+        caret-color: #f59e0b !important;
+    }
+
+    [data-testid="stChatInput"] textarea::placeholder,
+    [data-testid="stChatInput"] input::placeholder {
+        color: rgba(253, 230, 138, 0.45) !important;
+        -webkit-text-fill-color: rgba(253, 230, 138, 0.45) !important;
+    }
+
+    [data-testid="stChatInputSubmitButton"],
+    [data-testid="stChatInput"] button {
+        background: linear-gradient(135deg, #b91c1c, #d97706) !important;
+        color: #fef3c7 !important;
+        border-radius: 10px !important;
+    }
+
+    /* ==========================================
+       5. KABADAYI MEKANI MESAJ BALONLARI
+       ========================================== */
+    [data-testid="stChatMessage"] {
+        border-radius: 14px !important;
+        padding: 15px 18px !important;
+        margin-bottom: 12px !important;
+        backdrop-filter: blur(10px) !important;
+    }
+
+    /* Öğrenci (Kullanıcı) Balonu - Bordo Kadife & Altın Şerit */
+    [data-testid="stChatMessage"]:nth-child(odd) {
+        background: linear-gradient(135deg, rgba(127, 29, 29, 0.55), rgba(38, 16, 18, 0.9)) !important;
+        border: 1px solid rgba(245, 158, 11, 0.38) !important;
+        border-right: 5px solid #f59e0b !important;
+        box-shadow: 0 5px 18px rgba(0, 0, 0, 0.4) !important;
+    }
+    [data-testid="stChatMessage"]:nth-child(odd) .stMarkdown,
+    [data-testid="stChatMessage"]:nth-child(odd) p,
+    [data-testid="stChatMessage"]:nth-child(odd) span {
+        color: #fffbeb !important;
+        font-weight: 500 !important;
+    }
+
+    /* BELA ÇÖZEN (Asistan) Balonu - Koyu Maun & Kızıl Şerit */
+    [data-testid="stChatMessage"]:nth-child(even) {
+        background: rgba(20, 11, 13, 0.93) !important;
+        border: 1px solid rgba(185, 28, 28, 0.42) !important;
+        border-left: 5px solid #dc2626 !important;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55) !important;
+    }
+    [data-testid="stChatMessage"]:nth-child(even) .stMarkdown,
+    [data-testid="stChatMessage"]:nth-child(even) p,
+    [data-testid="stChatMessage"]:nth-child(even) li,
+    [data-testid="stChatMessage"]:nth-child(even) span {
+        color: #f5f5f4 !important;
+        line-height: 1.65;
+    }
+
+    /* Kod blokları */
+    [data-testid="stChatMessage"] pre {
+        background-color: #090506 !important;
+        border: 1px solid rgba(245, 158, 11, 0.35) !important;
+        border-radius: 10px !important;
+    }
+    [data-testid="stChatMessage"] code {
+        font-family: 'JetBrains Mono', monospace !important;
+        color: #fbbf24 !important;
+    }
+
+    /* Model ve token bilgisi */
+    [data-testid="stCaptionContainer"] p {
+        font-family: 'JetBrains Mono', monospace !important;
+        color: #d97706 !important;
+        font-size: 0.78rem !important;
+    }
+
+    /* Yan Menü (Sidebar) */
+    section[data-testid="stSidebar"] {
+        background: linear-gradient(180deg, #12090b 0%, #241013 100%) !important;
+        border-right: 1px solid rgba(245, 158, 11, 0.28) !important;
+    }
+    section[data-testid="stSidebar"] * {
+        color: #fef3c7 !important;
+    }
+    section[data-testid="stSidebar"] button {
+        background: linear-gradient(90deg, #991b1b, #b45309) !important;
+        border: 1px solid #f59e0b !important;
+        color: #fffbeb !important;
+        border-radius: 10px !important;
+        font-weight: 700 !important;
+    }
+    </style>
+""", unsafe_allow_html=True)
 st.title("🏴‍☠️ Bela çözen 5: Arduino Eğitmeni")
 
 # Esnek Secret Okuyucu (Büyük/küçük harf duyarsız)
