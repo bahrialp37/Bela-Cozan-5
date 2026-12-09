@@ -48,8 +48,8 @@ st.markdown("""
 3. SOHBET GİRİŞ ÇUĞUĞU (CHAT INPUT) RENKLERİ
        ========================================== */
     .stChatInputContainer input, [data-testid="stChatInput"] {
-        background-color: #1e2530 !important;
-        color: #ffffff !important;
+        background-color: #ffffff !important;
+        color: #000000 !important;
     }
 
     /* ==========================================
