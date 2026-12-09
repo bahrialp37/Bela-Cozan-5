@@ -9,60 +9,134 @@ st.set_page_config(page_title="Bela çözen 5", page_icon="🏴‍☠️")
 st.markdown("""
     <style>
     /* ==========================================
-1. ARKA PLAN ÖZELLEŞTİRME
+       1. ARKA PLAN ÖZELLEŞTİRME (Korsan / Siber Atölye Teması)
        ========================================== */
     .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
-        background-image: url("BURAYA_GORSEL_LINKI_YAZIN");
-        background-color: #3b82f6;
-        background-size: cover;
-        background-position: center;
-        background-repeat: no-repeat;
-        background-attachment: fixed;
+        background: radial-gradient(circle at top right, #1e293b 0%, #0f172a 55%, #020617 100%) !important;
+        background-attachment: fixed !important;
     }
 
-    /* Alt sohbet çubuğunun arkasındaki boşlukların arka planını şeffaflaştırır */
-    [data-testid="stBottom"], [data-testid="stBottomBlockContainer"] {
+    /* Üst Header ve Alt Sohbet Alanı Arka Planlarını Şeffaf Yapma */
+    header[data-testid="stHeader"] {
         background-color: transparent !important;
     }
+    [data-testid="stBottom"], [data-testid="stBottomBlockContainer"] {
+        background: linear-gradient(to top, rgba(2, 6, 23, 0.95) 60%, transparent 100%) !important;
+        padding-bottom: 15px !important;
+    }
 
     /* ==========================================
-2. YAZI VE BAŞLIK RENKLERİ
+       2. BAŞLIK VE GENEL METİN RENKLERİ
        ========================================== */
-    .stMarkdown, p, span {
-        color: #000000 !important;
+    h1 {
+        color: #f8fafc !important;
+        font-weight: 800 !important;
+        letter-spacing: -0.5px !important;
+        text-shadow: 0 2px 12px rgba(239, 68, 68, 0.45) !important;
+        border-bottom: 2px solid rgba(239, 68, 68, 0.5) !important;
+        padding-bottom: 12px !important;
+        margin-bottom: 20px !important;
     }
 
-    h1, h2, h3 {
-        color: #000000 !important;
+    h2, h3 {
+        color: #f87171 !important;
     }
 
-    /* Asistan balonunun koyu zemininde metin okunabilirliği */
+    /* ==========================================
+       3. MODERN SOHBET GİRİŞ ÇUBUĞU (Kırmızı Kalın Yazı)
+       ========================================== */
+    [data-testid="stChatInput"] {
+        background-color: #f8fafc !important;
+        border: 2px solid #ef4444 !important;
+        border-radius: 16px !important;
+        box-shadow: 0 6px 24px rgba(239, 68, 68, 0.25) !important;
+        transition: all 0.25s ease !important;
+    }
+
+    [data-testid="stChatInput"]:focus-within {
+        border-color: #dc2626 !important;
+        box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.25), 0 8px 28px rgba(239, 68, 68, 0.35) !important;
+    }
+
+    /* Kullanıcının yazdığı metin: Kırmızı, kalın ve belirgin */
+    [data-testid="stChatInput"] textarea,
+    [data-testid="stChatInput"] input {
+        color: #dc2626 !important;
+        font-weight: 700 !important;
+        font-size: 1.05rem !important;
+        caret-color: #dc2626 !important;
+    }
+
+    /* Placeholder (İpucu metni) rengi */
+    [data-testid="stChatInput"] textarea::placeholder,
+    [data-testid="stChatInput"] input::placeholder {
+        color: #94a3b8 !important;
+        font-weight: 500 !important;
+    }
+
+    /* Gönder butonu */
+    [data-testid="stChatInputSubmitButton"] {
+        color: #dc2626 !important;
+    }
+    [data-testid="stChatInputSubmitButton"]:hover {
+        background-color: rgba(239, 68, 68, 0.12) !important;
+        border-radius: 10px !important;
+    }
+
+    /* ==========================================
+       4. MESAJ BALONLARI (Cam Efekti / Glassmorphism)
+       ========================================== */
+    [data-testid="stChatMessage"] {
+        border-radius: 16px !important;
+        padding: 14px 18px !important;
+        margin-bottom: 12px !important;
+        backdrop-filter: blur(10px) !important;
+    }
+
+    /* Kullanıcı Mesaj Balonu (Tek sıradaki mesajlar) */
+    [data-testid="stChatMessage"]:nth-child(odd) {
+        background: linear-gradient(135deg, rgba(153, 27, 27, 0.35), rgba(30, 41, 59, 0.85)) !important;
+        border: 1px solid rgba(239, 68, 68, 0.4) !important;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25) !important;
+    }
+
+    [data-testid="stChatMessage"]:nth-child(odd) .stMarkdown,
+    [data-testid="stChatMessage"]:nth-child(odd) p,
+    [data-testid="stChatMessage"]:nth-child(odd) span {
+        color: #ffffff !important;
+        font-weight: 500 !important;
+    }
+
+    /* Asistan Mesaj Balonu (Çift sıradaki mesajlar) */
+    [data-testid="stChatMessage"]:nth-child(even) {
+        background: rgba(15, 23, 42, 0.88) !important;
+        border: 1px solid rgba(56, 189, 248, 0.3) !important;
+        border-left: 4px solid #ef4444 !important;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35) !important;
+    }
+
     [data-testid="stChatMessage"]:nth-child(even) .stMarkdown,
     [data-testid="stChatMessage"]:nth-child(even) p,
-    [data-testid="stChatMessage"]:nth-child(even) span,
-    [data-testid="stChatMessage"]:nth-child(even) code {
-        color: #ffffff !important;
+    [data-testid="stChatMessage"]:nth-child(even) li,
+    [data-testid="stChatMessage"]:nth-child(even) span {
+        color: #f1f5f9 !important;
     }
 
-    /* ==========================================
-3. SOHBET GİRİŞ ÇUBUĞU (CHAT INPUT) RENKLERİ
-       ========================================== */
-    .stChatInputContainer input, [data-testid="stChatInput"] {
-        background-color: #1e2530 !important;
-        color: #ffffff !important;
+    /* Kod blokları ve satır içi kodlar */
+    [data-testid="stChatMessage"] pre {
+        background-color: #020617 !important;
+        border: 1px solid #334155 !important;
+        border-radius: 10px !important;
     }
 
-    /* ==========================================
-4. KULLANICI VE ASİSTAN MESAJ BALONLARI
-       ========================================== */
-    [data-testid="stChatMessage"]:nth-child(odd) {
-        background-color: rgba(255, 255, 255, 0.85) !important;
-        border-radius: 10px;
+    [data-testid="stChatMessage"] code {
+        color: #38bdf8 !important;
     }
 
-    [data-testid="stChatMessage"]:nth-child(even) {
-        background-color: rgba(30, 37, 48, 0.88) !important;
-        border-radius: 10px;
+    /* Model ve token bilgisi (st.caption) */
+    [data-testid="stCaptionContainer"] p {
+        color: #94a3b8 !important;
+        font-size: 0.8rem !important;
     }
     </style>
 """, unsafe_allow_html=True)
