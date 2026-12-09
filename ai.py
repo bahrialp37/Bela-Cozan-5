@@ -1,3 +1,4 @@
+import time
 import streamlit as st
 from google import genai
 from google.genai import types
@@ -7,7 +8,7 @@ st.set_page_config(page_title="Bela çözen 5", page_icon="🏴‍☠️")
 st.markdown("""
     <style>
     /* ==========================================
-       1. ARKA PLAN ÖZELLEŞTİRME
+1. ARKA PLAN ÖZELLEŞTİRME
        ========================================== */
     .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
         background-image: url("BURAYA_GORSEL_LINKI_YAZIN");
@@ -24,7 +25,7 @@ st.markdown("""
     }
 
     /* ==========================================
-       2. YAZI VE BAŞLIK RENKLERİ
+2. YAZI VE BAŞLIK RENKLERİ
        ========================================== */
     .stMarkdown, p, span {
         color: #000000 !important;
@@ -43,7 +44,7 @@ st.markdown("""
     }
 
     /* ==========================================
-       3. SOHBET GİRİŞ ÇUĞUĞU (CHAT INPUT) RENKLERİ
+3. SOHBET GİRİŞ ÇUĞUĞU (CHAT INPUT) RENKLERİ
        ========================================== */
     .stChatInputContainer input, [data-testid="stChatInput"] {
         background-color: #1e2530 !important;
@@ -51,7 +52,7 @@ st.markdown("""
     }
 
     /* ==========================================
-       4. KULLANICI VE ASİSTAN MESAJ BALONLARI
+4. KULLANICI VE ASİSTAN MESAJ BALONLARI
        ========================================== */
     [data-testid="stChatMessage"]:nth-child(odd) {
         background-color: rgba(255, 255, 255, 0.85) !important;
@@ -91,7 +92,17 @@ YANIT ŞABLONUN (Her mesajında bu sırayı takip et):
 3. Şablon Kod: Sadece kullanacağı komutun yapısını kısa bir kod bloğunda göster (tam kodu değil).
 4. Harekete Geçirici Soru: Yanıtının en sonunda, kodu kendi projesine uyarlaması"""
 
-MODEL_NAME = "gemini-3.1-flash-lite"
+# Kotası dolan veya hata veren modelden sıradakine otomatik geçer
+MODELS = [
+    "gemini-3.1-flash-lite",
+    "gemini-2.5-flash-lite",
+    "gemini-2.5-flash",
+    "gemini-2.0-flash-lite",
+    "gemini-2.0-flash",
+]
+
+MAX_HISTORY_PAIRS = 4  # Geriye dönük gönderilecek son soru-cevap sayısı
+CHAR_DELAY = 0.015     # Harf harf akış hızı (saniye)
 
 
 @st.cache_resource
@@ -103,24 +114,73 @@ client = get_client(st.secrets["API_KEY"])
 
 if "messages" not in st.session_state:
     st.session_state.messages = []
-    st.session_state.chat = client.chats.create(
-        model=MODEL_NAME,
-        config=types.GenerateContentConfig(
-            system_instruction=sistem_komutu,
-        ),
-    )
 
+# Geçmiş mesajları ekrana bas
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
+        if message["role"] == "assistant" and message.get("model"):
+            st.caption(f"🤖 Yanıtlayan model: `{message['model']}`")
 
 
-def stream_gemini_response(chat, user_prompt: str):
+def build_recent_contents(messages: list, max_pairs: int = MAX_HISTORY_PAIRS):
+    """Son 4 soru-cevap (8 mesaj) + mevcut yeni soruyu (1 mesaj) API formatına çevirir."""
+    recent = messages[-(max_pairs * 2 + 1):]
+
+    # API geçmişinin her zaman 'user' mesajı ile başlamasını garanti et
+    while recent and recent[0]["role"] != "user":
+        recent = recent[1:]
+
+    contents = []
+    for msg in recent:
+        role = "user" if msg["role"] == "user" else "model"
+        contents.append(
+            types.Content(
+                role=role,
+                parts=[types.Part.from_text(text=msg["content"])],
+            )
+        )
+    return contents
+
+
+def get_working_stream(contents):
+    """Modelleri sırayla dener; kota dolduğunda veya hata aldığında sonrakine geçer."""
+    last_error = None
+    for model_name in MODELS:
+        try:
+            stream = client.models.generate_content_stream(
+                model=model_name,
+                contents=contents,
+                config=types.GenerateContentConfig(
+                    system_instruction=sistem_komutu,
+                ),
+            )
+            stream_iter = iter(stream)
+            # İlk parçayı burada çekerek modelin gerçekten yanıt verdiğini doğrularız
+            first_chunk = next(stream_iter)
+            return model_name, first_chunk, stream_iter
+        except Exception as e:
+            last_error = e
+            continue
+
+    raise last_error or RuntimeError("Uygun model bulunamadı.")
+
+
+def type_char_by_char(first_chunk, stream_iter, delay: float = CHAR_DELAY):
+    """Gelen akışı harf harf ekrana yazdırır."""
     try:
-        for chunk in chat.send_message_stream(user_prompt):
+        first_text = getattr(first_chunk, "text", None)
+        if first_text:
+            for char in first_text:
+                yield char
+                time.sleep(delay)
+
+        for chunk in stream_iter:
             text = getattr(chunk, "text", None)
             if text:
-                yield text
+                for char in text:
+                    yield char
+                    time.sleep(delay)
     except Exception:
         yield "\n\n⚠️ Sensörlerde kısa bir bağlantı dalgalanması oldu! Birkaç saniye sonra tekrar dener misin?"
 
@@ -129,9 +189,27 @@ if prompt := st.chat_input("Bela çözen 5'ya bir görev ver veya soru sor..."):
     st.chat_message("user").markdown(prompt)
     st.session_state.messages.append({"role": "user", "content": prompt})
 
-    with st.chat_message("assistant"):
-        full_response = st.write_stream(
-            stream_gemini_response(st.session_state.chat, prompt)
-        )
+    contents = build_recent_contents(st.session_state.messages)
 
-    st.session_state.messages.append({"role": "assistant", "content": full_response})
+    with st.chat_message("assistant"):
+        used_model = None
+        try:
+            with st.spinner("⚙️ Bela Çözen 5 atölyede düşünüyor..."):
+                used_model, first_chunk, stream_iter = get_working_stream(contents)
+
+            full_response = st.write_stream(
+                type_char_by_char(first_chunk, stream_iter)
+            )
+            st.caption(f"🤖 Yanıtlayan model: `{used_model}`")
+
+        except Exception:
+            full_response = "⚠️ Atölyedeki tüm modellerin şu an kotası dolmuş gibi görünüyor! Birkaç dakika sonra tekrar dener misin?"
+            st.markdown(full_response)
+
+    st.session_state.messages.append(
+        {
+            "role": "assistant",
+            "content": full_response,
+            "model": used_model,
+        }
+    )
