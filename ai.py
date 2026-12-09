@@ -8,152 +8,28 @@ from groq import Groq
 st.set_page_config(page_title="Bela çözen 5", page_icon="🏴‍☠️")
 st.markdown("""
     <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600;700&display=swap');
+
     /* ==========================================
-       1. ARKA PLAN ÖZELLEŞTİRME (Korsan / Siber Atölye Teması)
+       1. SİBER KORUMA AJANI ARKA PLANI (Tactical Grid & Radar Glow)
        ========================================== */
     .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
-        background: radial-gradient(circle at top right, #1e293b 0%, #0f172a 55%, #020617 100%) !important;
+        font-family: 'Space Grotesk', sans-serif !important;
+        background-color: #030712 !important;
+        background-image: 
+            radial-gradient(circle at 12% 18%, rgba(6, 182, 212, 0.16) 0%, transparent 42%),
+            radial-gradient(circle at 88% 82%, rgba(16, 185, 129, 0.14) 0%, transparent 45%),
+            linear-gradient(rgba(6, 182, 212, 0.045) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(6, 182, 212, 0.045) 1px, transparent 1px) !important;
+        background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px !important;
         background-attachment: fixed !important;
     }
 
-    /* Üst Header ve Alt Sohbet Alanı Arka Planlarını Şeffaf Yapma */
+    /* Üst Header ve Alt Sohbet Alanı */
     header[data-testid="stHeader"] {
-        background-color: transparent !important;
-    }
-    [data-testid="stBottom"], [data-testid="stBottomBlockContainer"] {
-        background: linear-gradient(to top, rgba(2, 6, 23, 0.95) 60%, transparent 100%) !important;
-        padding-bottom: 15px !important;
-    }
-
-    /* ==========================================
-       2. BAŞLIK VE GENEL METİN RENKLERİ
-       ========================================== */
-    h1 {
-        color: #f8fafc !important;
-        font-weight: 800 !important;
-        letter-spacing: -0.5px !important;
-        text-shadow: 0 2px 12px rgba(239, 68, 68, 0.45) !important;
-        border-bottom: 2px solid rgba(239, 68, 68, 0.5) !important;
-        padding-bottom: 12px !important;
-        margin-bottom: 20px !important;
-    }
-
-    h2, h3 {
-        color: #f87171 !important;
-    }
-
-    /* ==========================================
-       3. MODERN SOHBET GİRİŞ ÇUBUĞU (Kırmızı Kalın Yazı)
-       ========================================== */
-    [data-testid="stChatInput"],
-    [data-testid="stChatInput"] > div {
-        background-color: #f8fafc !important;
-        border: 2px solid #ef4444 !important;
-        border-radius: 16px !important;
-        box-shadow: 0 6px 24px rgba(239, 68, 68, 0.25) !important;
-        transition: all 0.25s ease !important;
-    }
-
-    [data-testid="stChatInput"]:focus-within {
-        border-color: #dc2626 !important;
-        box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.25), 0 8px 28px rgba(239, 68, 68, 0.35) !important;
-    }
-
-    /* Kullanıcının yazdığı metin: Kırmızı, kalın ve belirgin */
-    [data-testid="stChatInput"] textarea,
-    [data-testid="stChatInput"] input {
-        color: #dc2626 !important;
-        -webkit-text-fill-color: #dc2626 !important;
-        font-weight: 700 !important;
-        font-size: 1.05rem !important;
-        caret-color: #dc2626 !important;
-    }
-
-    /* Placeholder (İpucu metni) rengi */
-    [data-testid="stChatInput"] textarea::placeholder,
-    [data-testid="stChatInput"] input::placeholder {
-        color: #94a3b8 !important;
-        -webkit-text-fill-color: #94a3b8 !important;
-        font-weight: 500 !important;
-    }
-
-    /* Gönder butonu */
-    [data-testid="stChatInputSubmitButton"],
-    [data-testid="stChatInput"] button {
-        color: #dc2626 !important;
-    }
-    [data-testid="stChatInputSubmitButton"]:hover,
-    [data-testid="stChatInput"] button:hover {
-        background-color: rgba(239, 68, 68, 0.12) !important;
-        border-radius: 10px !important;
-    }
-
-    /* ==========================================
-       4. MESAJ BALONLARI (Cam Efekti / Glassmorphism)
-       ========================================== */
-    [data-testid="stChatMessage"] {
-        border-radius: 16px !important;
-        padding: 14px 18px !important;
-        margin-bottom: 12px !important;
-        backdrop-filter: blur(10px) !important;
-    }
-
-    /* Kullanıcı Mesaj Balonu (Tek sıradaki mesajlar) */
-    [data-testid="stChatMessage"]:nth-child(odd) {
-        background: linear-gradient(135deg, rgba(153, 27, 27, 0.35), rgba(30, 41, 59, 0.85)) !important;
-        border: 1px solid rgba(239, 68, 68, 0.4) !important;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25) !important;
-    }
-
-    [data-testid="stChatMessage"]:nth-child(odd) .stMarkdown,
-    [data-testid="stChatMessage"]:nth-child(odd) p,
-    [data-testid="stChatMessage"]:nth-child(odd) span {
-        color: #ffffff !important;
-        font-weight: 500 !important;
-    }
-
-    /* Asistan Mesaj Balonu (Çift sıradaki mesajlar) */
-    [data-testid="stChatMessage"]:nth-child(even) {
-        background: rgba(15, 23, 42, 0.88) !important;
-        border: 1px solid rgba(56, 189, 248, 0.3) !important;
-        border-left: 4px solid #ef4444 !important;
-        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35) !important;
-    }
-
-    [data-testid="stChatMessage"]:nth-child(even) .stMarkdown,
-    [data-testid="stChatMessage"]:nth-child(even) p,
-    [data-testid="stChatMessage"]:nth-child(even) li,
-    [data-testid="stChatMessage"]:nth-child(even) span {
-        color: #f1f5f9 !important;
-    }
-
-    /* Kod blokları ve satır içi kodlar */
-    [data-testid="stChatMessage"] pre {
-        background-color: #020617 !important;
-        border: 1px solid #334155 !important;
-        border-radius: 10px !important;
-    }
-
-    [data-testid="stChatMessage"] code {
-        color: #38bdf8 !important;
-    }
-
-    /* Model ve token bilgisi (st.caption) */
-    [data-testid="stCaptionContainer"] p {
-        color: #94a3b8 !important;
-        font-size: 0.8rem !important;
-    }
-
-    /* Yan Menü (Sidebar) */
-    section[data-testid="stSidebar"] {
-        background-color: #0f172a !important;
-        border-right: 1px solid rgba(239, 68, 68, 0.25);
-    }
-    section[data-testid="stSidebar"] * {
-        color: #f8fafc !important;
-    }
-    </style>
-""", unsafe_allow_html=True)
+        background: rgba(3, 7, 18, 0.78) !important;
+        backdrop-filter: blur(12px) !important;
+        border-bottom: 1px solid rgba(6
 
 st.title("🏴‍☠️ Bela çözen 5: Arduino Eğitmeni")
 
