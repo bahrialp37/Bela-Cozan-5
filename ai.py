@@ -1,3 +1,4 @@
+import re
 import time
 import streamlit as st
 from google import genai
@@ -92,7 +93,6 @@ YANIT ŞABLONUN (Her mesajında bu sırayı takip et):
 3. Şablon Kod: Sadece kullanacağı komutun yapısını kısa bir kod bloğunda göster (tam kodu değil).
 4. Harekete Geçirici Soru: Yanıtının en sonunda, kodu kendi projesine uyarlaması"""
 
-# Kotası dolan veya hata veren modelden sıradakine otomatik geçer
 MODELS = [
     "gemini-3.1-flash-lite",
     "gemini-2.5-flash-lite",
@@ -101,8 +101,9 @@ MODELS = [
     "gemini-2.0-flash",
 ]
 
-MAX_HISTORY_PAIRS = 4  # Geriye dönük gönderilecek son soru-cevap sayısı
-CHAR_DELAY = 0.015     # Harf harf akış hızı (saniye)
+MAX_HISTORY_PAIRS = 4    # Son 4 soru-cevap
+WORD_DELAY = 0.02        # Kelime kelime akış hızı (daha hızlı için 0.01 yapabilirsin)
+COOLDOWN_SECONDS = 120   # Hata/kota veren modeli 2 dakika atla
 
 
 @st.cache_resource
@@ -115,6 +116,9 @@ client = get_client(st.secrets["API_KEY"])
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
+if "model_cooldowns" not in st.session_state:
+    st.session_state.model_cooldowns = {}
+
 # Geçmiş mesajları ekrana bas
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
@@ -124,10 +128,9 @@ for message in st.session_state.messages:
 
 
 def build_recent_contents(messages: list, max_pairs: int = MAX_HISTORY_PAIRS):
-    """Son 4 soru-cevap (8 mesaj) + mevcut yeni soruyu (1 mesaj) API formatına çevirir."""
+    """Son 4 soru-cevap + mevcut soruyu API formatına çevirir."""
     recent = messages[-(max_pairs * 2 + 1):]
 
-    # API geçmişinin her zaman 'user' mesajı ile başlamasını garanti et
     while recent and recent[0]["role"] != "user":
         recent = recent[1:]
 
@@ -144,43 +147,60 @@ def build_recent_contents(messages: list, max_pairs: int = MAX_HISTORY_PAIRS):
 
 
 def get_working_stream(contents):
-    """Modelleri sırayla dener; kota dolduğunda veya hata aldığında sonrakine geçer."""
+    """Hata veren modelleri geçici olarak atlayıp en hızlı çalışan modele bağlanır."""
+    now = time.time()
     last_error = None
-    for model_name in MODELS:
+
+    # Önce bekleme süresinde (cooldown) olmayan modelleri dene
+    available_models = [
+        m for m in MODELS
+        if now >= st.session_state.model_cooldowns.get(m, 0)
+    ]
+    # Hepsi beklemedeyse listeyi baştan dene
+    if not available_models:
+        available_models = MODELS
+
+    for model_name in available_models:
         try:
             stream = client.models.generate_content_stream(
                 model=model_name,
                 contents=contents,
                 config=types.GenerateContentConfig(
                     system_instruction=sistem_komutu,
+                    max_output_tokens=700,
                 ),
             )
             stream_iter = iter(stream)
-            # İlk parçayı burada çekerek modelin gerçekten yanıt verdiğini doğrularız
             first_chunk = next(stream_iter)
             return model_name, first_chunk, stream_iter
         except Exception as e:
             last_error = e
+            # Bu modeli 2 dakika dinlenmeye al ki sonraki soruda zaman kaybettirmesin
+            st.session_state.model_cooldowns[model_name] = now + COOLDOWN_SECONDS
             continue
 
     raise last_error or RuntimeError("Uygun model bulunamadı.")
 
 
-def type_char_by_char(first_chunk, stream_iter, delay: float = CHAR_DELAY):
-    """Gelen akışı harf harf ekrana yazdırır."""
+def yield_words(text: str, delay: float):
+    """Metni satır başlarını ve boşlukları koruyarak kelime kelime böler."""
+    for token in re.findall(r"\S+\s*", text):
+        yield token
+        if delay > 0:
+            time.sleep(delay)
+
+
+def stream_word_by_word(first_chunk, stream_iter, delay: float = WORD_DELAY):
+    """Gelen akışı kelime kelime ekrana yazdırır."""
     try:
         first_text = getattr(first_chunk, "text", None)
         if first_text:
-            for char in first_text:
-                yield char
-                time.sleep(delay)
+            yield from yield_words(first_text, delay)
 
         for chunk in stream_iter:
             text = getattr(chunk, "text", None)
             if text:
-                for char in text:
-                    yield char
-                    time.sleep(delay)
+                yield from yield_words(text, delay)
     except Exception:
         yield "\n\n⚠️ Sensörlerde kısa bir bağlantı dalgalanması oldu! Birkaç saniye sonra tekrar dener misin?"
 
@@ -198,7 +218,7 @@ if prompt := st.chat_input("Bela çözen 5'ya bir görev ver veya soru sor..."):
                 used_model, first_chunk, stream_iter = get_working_stream(contents)
 
             full_response = st.write_stream(
-                type_char_by_char(first_chunk, stream_iter)
+                stream_word_by_word(first_chunk, stream_iter)
             )
             st.caption(f"🤖 Yanıtlayan model: `{used_model}`")
 
