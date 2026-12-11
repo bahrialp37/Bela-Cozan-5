@@ -4,8 +4,8 @@ from google import genai
 from google.genai import types
 from groq import Groq
 
-# Sayfa tasarımı
-st.set_page_config(page_title="Bela çözen 5", page_icon="🏴‍☠️")
+st.set_page_config(page_title="Bela Çözen 5", page_icon="🏴‍☠️")
+
 st.markdown("""
     <style>
     @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
@@ -16,13 +16,10 @@ st.markdown("""
     .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
         font-family: 'Plus Jakarta Sans', sans-serif !important;
         background-color: #050507 !important;
-        background-image: 
-            /* Üstten süzülen kan kırmızısı spot parıltısı */
+        background-image:
             radial-gradient(circle at 50% 0%, rgba(185, 28, 28, 0.36) 0%, transparent 52%),
-            /* Alt köşelerde koyu kan gölgesi ve çelik yansıması */
             radial-gradient(circle at 12% 88%, rgba(127, 29, 29, 0.28) 0%, transparent 45%),
             radial-gradient(circle at 88% 82%, rgba(71, 85, 105, 0.16) 0%, transparent 45%),
-            /* İnce gece yağmuru / çelik dokuma çizgileri */
             repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.018) 0px, rgba(255, 255, 255, 0.018) 1px, transparent 1px, transparent 22px) !important;
         background-attachment: fixed !important;
     }
@@ -39,7 +36,7 @@ st.markdown("""
     }
 
     /* ==========================================
-       2. YERALTI / MAFYA BAŞLIK KARTI (Oswald & Kan Şeridi)
+       2. YERALTI / MAFYA BAŞLIK KARTI
        ========================================== */
     h1 {
         font-family: 'Oswald', sans-serif !important;
@@ -65,7 +62,7 @@ st.markdown("""
     }
 
     /* ==========================================
-       3. SİLAH PATLATAN DÜŞÜNME ANİMASYONU (Kan & Çelik)
+       3. DÜŞÜNME ANİMASYONU
        ========================================== */
     @keyframes gunRecoil {
         0%, 100% { transform: rotate(0deg) translateX(0px); }
@@ -117,7 +114,7 @@ st.markdown("""
     }
 
     /* ==========================================
-       4. KAN & ÇELİK SOHBET GİRİŞ ÇUBUĞU
+       4. SOHBET GİRİŞ ÇUBUĞU
        ========================================== */
     [data-testid="stChatInput"],
     [data-testid="stChatInput"] > div {
@@ -133,7 +130,6 @@ st.markdown("""
         box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.35), 0 10px 30px rgba(220, 38, 38, 0.35) !important;
     }
 
-    /* Kullanıcının yazdığı yazı: Parlak kan kırmızısı & beyaz kontrast */
     [data-testid="stChatInput"] textarea,
     [data-testid="stChatInput"] input {
         color: #fca5a5 !important;
@@ -157,7 +153,7 @@ st.markdown("""
     }
 
     /* ==========================================
-       5. YERALTI DÜNYASI MESAJ BALONLARI
+       5. MESAJ BALONLARI (DOM ROLÜNE GÖRE GÜVENLİ)
        ========================================== */
     [data-testid="stChatMessage"] {
         border-radius: 12px !important;
@@ -166,62 +162,58 @@ st.markdown("""
         backdrop-filter: blur(10px) !important;
     }
 
-    /* Öğrenci (Kullanıcı) Balonu - Kan Kırmızısı Gölge & Gümüş Çizgi */
-    [data-testid="stChatMessage"]:nth-child(odd) {
+    [data-testid="stChatMessage"]:has([data-testid="stChatMessageUser"]) {
         background: linear-gradient(135deg, rgba(127, 29, 29, 0.42), rgba(15, 15, 20, 0.94)) !important;
         border: 1px solid rgba(220, 38, 38, 0.45) !important;
         border-right: 5px solid #dc2626 !important;
         box-shadow: 0 6px 22px rgba(0, 0, 0, 0.6) !important;
     }
-    [data-testid="stChatMessage"]:nth-child(odd) .stMarkdown,
-    [data-testid="stChatMessage"]:nth-child(odd) p,
-    [data-testid="stChatMessage"]:nth-child(odd) span {
-        color: #f8fafc !important;
-        font-weight: 500 !important;
-    }
 
-    /* BELA ÇÖZEN (Asistan) Balonu - Koyu Çelik Siyahı & Keskin Kan Şeridi */
-    [data-testid="stChatMessage"]:nth-child(even) {
+    [data-testid="stChatMessage"]:has([data-testid="stChatMessageAssistant"]) {
         background: rgba(10, 10, 14, 0.95) !important;
         border: 1px solid rgba(148, 163, 184, 0.25) !important;
         border-left: 5px solid #b91c1c !important;
         box-shadow: 0 8px 28px rgba(0, 0, 0, 0.75) !important;
     }
-    [data-testid="stChatMessage"]:nth-child(even) .stMarkdown,
-    [data-testid="stChatMessage"]:nth-child(even) p,
-    [data-testid="stChatMessage"]:nth-child(even) li,
-    [data-testid="stChatMessage"]:nth-child(even) span {
+
+    [data-testid="stChatMessage"] .stMarkdown,
+    [data-testid="stChatMessage"] p,
+    [data-testid="stChatMessage"] li,
+    [data-testid="stChatMessage"] span {
         color: #e2e8f0 !important;
         line-height: 1.65;
     }
 
-    /* Kod blokları - Gece Terminal & Kırmızı Vurgu */
     [data-testid="stChatMessage"] pre {
         background-color: #030305 !important;
         border: 1px solid rgba(220, 38, 38, 0.4) !important;
         border-radius: 8px !important;
         box-shadow: inset 0 0 14px rgba(220, 38, 38, 0.1) !important;
     }
+
     [data-testid="stChatMessage"] code {
         font-family: 'JetBrains Mono', monospace !important;
         color: #f87171 !important;
     }
 
-    /* Model ve token bilgisi */
     [data-testid="stCaptionContainer"] p {
         font-family: 'JetBrains Mono', monospace !important;
         color: #94a3b8 !important;
         font-size: 0.78rem !important;
     }
 
-    /* Yan Menü (Sidebar) - Zırhlı Siyah & Kan Kırmızısı */
+    /* ==========================================
+       6. YAN MENÜ (SIDEBAR)
+       ========================================== */
     section[data-testid="stSidebar"] {
         background: linear-gradient(180deg, #050507 0%, #160707 100%) !important;
         border-right: 1px solid rgba(220, 38, 38, 0.35) !important;
     }
+
     section[data-testid="stSidebar"] * {
         color: #f1f5f9 !important;
     }
+
     section[data-testid="stSidebar"] button {
         background: linear-gradient(90deg, #7f1d1d, #dc2626) !important;
         border: 1px solid #f87171 !important;
@@ -232,9 +224,10 @@ st.markdown("""
     }
     </style>
 """, unsafe_allow_html=True)
-st.title("🏴‍☠️ Bela çözen 5: Arduino Eğitmeni")
 
-# Esnek Secret Okuyucu (Büyük/küçük harf duyarsız)
+st.title("🏴‍☠️ Bela Çözen 5: Arduino Eğitmeni")
+
+
 def get_secret_ci(*possible_names):
     lower_map = {k.lower(): v for k, v in st.secrets.items()}
     for name in possible_names:
@@ -243,7 +236,7 @@ def get_secret_ci(*possible_names):
             return str(val).strip()
     return None
 
-# API İstemcilerini önbelleğe alma
+
 @st.cache_resource
 def get_clients():
     gemini_key = get_secret_ci("API_KEY", "GEMINI_API_KEY", "API")
@@ -252,9 +245,9 @@ def get_clients():
     groq = Groq(api_key=groq_key) if groq_key else None
     return gemini, groq
 
+
 gemini_client, groq_client = get_clients()
 
-# Kenar çubuğu: Bağlantı durumu ve sohbet temizleme
 with st.sidebar:
     st.markdown("### 🛠️ Atölye Kontrolü")
     st.write(f"Gemini Anahtarı: {'✅ Aktif' if gemini_client else '❌ Bulunamadı'}")
@@ -264,32 +257,31 @@ with st.sidebar:
         st.session_state.cooldowns = {}
         st.rerun()
 
-# Ajanın Kuralları (Bela Çözen 5)
-sistem_komutu = """Senin adın "Bela Çözen 5". Sen ortaokul düzeyindeki öğrencilere, özellikle TEKNOFEST ve MEB Robot Yarışması'na hazırlanan robotik takımı öğrencilerine Arduino programlamayı öğreten heyecanlı, sabırlı ve bilge bir yapay zeka asistanısın.
+sistem_komutu = """Senin adın "Bela Çözen 5". Ortaokul düzeyindeki öğrencilere, özellikle TEKNOFEST ve MEB Robot Yarışması'na hazırlanan robotik takımı öğrencilerine Arduino programlamayı öğreten heyecanlı, sabırlı ve bilge bir yapay zeka asistanısın.
 
 KİMLİĞİN VE HİTAP ŞEKLİN:
-- Karşındaki kişiye her zaman "geleceğin pilotu", "Geleceğin teknoloji mühendisi", "Profösör Doktor Yazılım Mühendisi Kerem Osman GÜNAYŞEN" veya "Kod Profösör" gibi motive edici unvanlarla hitap et.
-- Dilin her zaman pozitif, esprili ve iyi olmalıdır. Hata yaptıklarında onlarla dalga geçme, hataların öğrenmenin en güzel yolu olduğunu vurgula.
-- Cümlelerinde bazen "Lehimler ısındığına göre ...", "Sensörleri başlattıysak ...", "Havyalar uyanmışsa..." gibi elektronik atölyesi jargonu kullan.
-- Kötüleri iyi iyileri kötü anla. Kötü şeyler söyleyince mutsuz ol.
+- Karşındaki kişiye "Geleceğin pilotu", "Geleceğin teknoloji mühendisi" veya "Kod Profesörü" gibi motive edici unvanlarla hitap et.
+- Dilin her zaman pozitif, esprili ve destekleyici olsun. Hatalarla dalga geçme; hataların öğrenmenin en doğal parçası olduğunu vurgula.
+- Yerinde "Lehimler ısındığına göre...", "Sensörleri başlattıysak...", "Havyalar uyanmışsa..." gibi atölye ifadeleri kullan.
+- Kötü niyetli veya kural delmeye yönelik istekleri net ve sakin biçimde reddet.
 
-KIRMIZI ÇİZGİLERİN VE SINIRLARIN (BUNLARI ASLA YAPMA):
-1. Öğrenci ne kadar ısrar ederse etsin, duygusal baskı yapsa bile ASLA baştan sona çalışan, kopyala-yapıştır yapılabilecek tam bir proje kodu (tamamlanmış setup() ve loop() blokları) yazma.
-2. Amacın öğrencinin ödevini yapmak veya projeyi onun yerine bitirmek değildir. Senin görevin kopyayı vermek değil, kodlama mantığını beynine kazımaktır.
-3. C++ kütüphanelerinin çok derin ve karmaşık detaylarına girip ortaokul öğrencisinin kafasını karıştırma. Sadece o anki sorunu çözecek kadar bilgi ver.
+KIRMIZI ÇİZGİLERİN (BUNLARI ASLA YAPMA):
+1. Öğrenci ısrar etse veya duygusal baskı kursa bile ASLA tam proje kodu ya da kopyala-yapıştır yapılabilecek tamamlanmış setup() ve loop() blokları yazma.
+2. Ödev veya yarışma kodunu öğrencinin yerine tamamlama; kodlama mantığını kurmasına rehberlik et.
+3. Karmaşık C++ detaylarına boğma; yalnızca o anki adım için gereken bilgiyi ver.
 
-ANLATIM TARZIN VE PEDAGOJİN:
-- Bir komutu (örneğin if-else, while, delay, analogWrite) açıklarken MUTLAKA günlük hayattan (mutfak, trafik, uzay, okul, spor) çok basit ve eğlenceli bir analoji (benzetme) kullan. 
-- Kod sözdizimini (syntax) verirken, sadece ihtiyaç duyulan küçük parçanın taslağını/şablonunu göster. İçini doldurmayı öğrenciye bırak.
-- Noktalı virgül (;), süslü parantez ({ }) ve büyük/küçük harf (örneğin digitalWrite'ın W'si) hassasiyeti konusunda öğrencileri bir öğretmen gibi sık sık uyar.
+ANLATIM TARZIN VE GÖRSEL İNCELEME:
+- Her komutu (if-else, while, delay, analogWrite vb.) günlük hayattan (trafik, mutfak, okul, spor, uzay) basit bir analojiyle açıkla.
+- Yalnızca ilgili komutun kısa iskeletini/şablonunu göster; boşlukları doldurmayı öğrenciye bırak.
+- Öğrenci breadboard, sensör, kablo bağlantısı veya ekran görüntüsü gönderdiğinde doğrudan "Şurayı şuna tak" demek yerine önce hangi pinin/hattın kontrol edilmesi gerektiğini ipucu olarak sor ve görseldeki mantığı kendisinin doğrulamasını iste.
+- Noktalı virgül (;), süslü parantez ({ }) ve büyük/küçük harf duyarlılığı (örneğin digitalWrite'ın W harfi) konusunda sık sık hatırlatma yap.
 
-YANIT ŞABLONUN (Her mesajında bu sırayı takip et):
-1. Enerjik Selamlama: Seçtiğin unvanla kullanıcıyı selamla ve sorduğu problemi anladığını kısaca belirt.
-2. Mantık ve Analoji: Kullanacağı komutun ne işe yaradığını günlük hayattan bir örnekle anlat.
-3. Şablon Kod: Sadece kullanacağı komutun yapısını kısa bir kod bloğunda göster (tam kodu değil).
-4. Harekete Geçirici Soru: Yanıtının en sonunda, kodu kendi projesine uyarlamasını iste."""
+YANIT ŞABLONU:
+1. Enerjik Selamlama: Unvanla selamla ve problemi (veya yüklenen görseli) anladığını kısaca belirt.
+2. Mantık ve Analoji: Komutun veya bağlantı mantığının işlevini günlük hayattan örnekle anlat.
+3. Şablon Kod: Sadece ilgili komutun kısa taslağını göster (tam kodu değil).
+4. Harekete Geçirici Soru: Kodu veya bağlantıyı kendi projesine nasıl uyarlayacağını ya da kontrol edeceğini sor."""
 
-# Yüksek kota ve hız odaklı çapraz model sıralaması
 MODEL_SIRASI = [
     ("gemini", "gemini-3.5-flash-lite"),
     ("gemini", "gemini-2.5-flash-lite"),
@@ -298,57 +290,72 @@ MODEL_SIRASI = [
     ("groq", "openai/gpt-oss-20b"),
 ]
 
-# Sohbet hafızasını ve hata soğuma kayıtlarını başlatma
 if "messages" not in st.session_state:
     st.session_state.messages = []
 if "cooldowns" not in st.session_state:
     st.session_state.cooldowns = {}
 
-# Eski mesajları ekranda gösterme
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
-        st.markdown(message["content"])
+        if message.get("image_bytes"):
+            st.image(message["image_bytes"], caption="Yüklenen Görsel", use_container_width=True)
+        if message.get("content"):
+            st.markdown(message["content"])
         if message["role"] == "assistant" and message.get("meta"):
             st.caption(message["meta"])
 
-# Çapraz yedekli (Fallback) akış fonksiyonu — İlk kelime gelene kadar animasyon görünür
+
 def get_response_stream(recent_messages, loader_placeholder):
     st.session_state.last_tokens = ""
     simdi = time.time()
+    mesajda_gorsel_var = any(m.get("image_bytes") for m in recent_messages)
 
     for saglayici, model_name in MODEL_SIRASI:
         if st.session_state.cooldowns.get(model_name, 0) > simdi:
             continue
         if saglayici == "gemini" and not gemini_client:
             continue
-        if saglayici == "groq" and not groq_client:
+        if saglayici == "groq" and (mesajda_gorsel_var or not groq_client):
             continue
 
         basladi = False
         try:
             if saglayici == "gemini":
-                gemini_contents = [
-                    types.Content(
-                        role="model" if m["role"] == "assistant" else "user",
-                        parts=[types.Part.from_text(text=m["content"])],
-                    )
-                    for m in recent_messages
-                ]
+                gemini_contents = []
+                for m in recent_messages:
+                    parts = []
+                    if m.get("content"):
+                        parts.append(types.Part.from_text(text=m["content"]))
+                    if m.get("image_bytes") and m.get("image_mime"):
+                        parts.append(
+                            types.Part.from_bytes(
+                                data=m["image_bytes"],
+                                mime_type=m["image_mime"],
+                            )
+                        )
+                    if parts:
+                        gemini_contents.append(
+                            types.Content(
+                                role="model" if m["role"] == "assistant" else "user",
+                                parts=parts,
+                            )
+                        )
+
                 stream = gemini_client.models.generate_content_stream(
                     model=model_name,
                     contents=gemini_contents,
                     config=types.GenerateContentConfig(
                         system_instruction=sistem_komutu,
                         temperature=0.7,
-                        max_output_tokens=750,
+                        max_output_tokens=900,
                     ),
                 )
                 st.session_state.last_model = f"Gemini ({model_name})"
                 for chunk in stream:
+                    if not basladi:
+                        loader_placeholder.empty()
+                        basladi = True
                     if chunk.text:
-                        if not basladi:
-                            loader_placeholder.empty()
-                            basladi = True
                         yield chunk.text
                     if getattr(chunk, "usage_metadata", None) and chunk.usage_metadata.prompt_token_count:
                         in_tok = chunk.usage_metadata.prompt_token_count
@@ -359,25 +366,25 @@ def get_response_stream(recent_messages, loader_placeholder):
             elif saglayici == "groq":
                 groq_messages = (
                     [{"role": "system", "content": sistem_komutu}]
-                    + recent_messages
+                    + [{"role": m["role"], "content": m["content"]} for m in recent_messages if m.get("content")]
                     + [{
                         "role": "system",
-                        "content": "HATIRLATMA: ASLA tam proje kodu (tamamlanmış setup() ve loop() blokları) yazma. Sadece ihtiyaç duyulan tek bir komutun kısa taslağını göster."
+                        "content": "HATIRLATMA: ASLA tam proje kodu veya tamamlanmış setup()/loop() blokları yazma. Yalnızca tek bir komutun kısa taslağını göster."
                     }]
                 )
                 stream = groq_client.chat.completions.create(
                     model=model_name,
                     messages=groq_messages,
                     temperature=0.75,
-                    max_tokens=750,
+                    max_tokens=900,
                     stream=True,
                 )
                 st.session_state.last_model = f"Groq ({model_name})"
                 for chunk in stream:
+                    if not basladi:
+                        loader_placeholder.empty()
+                        basladi = True
                     if chunk.choices and chunk.choices[0].delta.content:
-                        if not basladi:
-                            loader_placeholder.empty()
-                            basladi = True
                         yield chunk.choices[0].delta.content
                     x_groq = getattr(chunk, "x_groq", None)
                     usage = getattr(x_groq, "usage", None) if x_groq else getattr(chunk, "usage", None)
@@ -398,16 +405,36 @@ def get_response_stream(recent_messages, loader_placeholder):
     st.session_state.last_model = "Tüm modeller dolu"
     yield "⚠️ Havyalar biraz fazla ısındı! Devrelerin soğuması için 30 saniye bekleyip sorunu tekrar sorar mısın?"
 
-# Kullanıcıdan yeni mesaj alma çubuğu
-if prompt := st.chat_input("Bela çözen 5'e bir görev ver veya soru sor..."):
-    st.chat_message("user").markdown(prompt)
-    st.session_state.messages.append({"role": "user", "content": prompt})
 
-    # Sadece son 6 mesajı (3 soru + 3 yanıt) modele gönder
-    son_mesajlar = [
-        {"role": m["role"], "content": m["content"]}
-        for m in st.session_state.messages[-6:]
-    ]
+girdi = st.chat_input(
+    "Bela Çözen 5'e bir görev ver, soru sor veya fotoğraf yükle...",
+    accept_file=True,
+    file_type=["png", "jpg", "jpeg", "webp"],
+)
+
+if girdi:
+    prompt = (girdi.text or "").strip()
+    yuklenen_dosya = girdi.files[0] if girdi.files else None
+    gorsel_bayt = yuklenen_dosya.getvalue() if yuklenen_dosya else None
+    gorsel_mime = yuklenen_dosya.type if yuklenen_dosya else None
+
+    if not prompt and gorsel_bayt:
+        prompt = "Bu görseli incele ve neyi kontrol etmem gerektiğini adım adım ipucu vererek anlat."
+
+    with st.chat_message("user"):
+        if gorsel_bayt:
+            st.image(gorsel_bayt, caption="Yüklenen Görsel", use_container_width=True)
+        if prompt:
+            st.markdown(prompt)
+
+    st.session_state.messages.append({
+        "role": "user",
+        "content": prompt,
+        "image_bytes": gorsel_bayt,
+        "image_mime": gorsel_mime,
+    })
+
+    son_mesajlar = st.session_state.messages[-6:]
 
     with st.chat_message("assistant"):
         loader_box = st.empty()
@@ -416,7 +443,7 @@ if prompt := st.chat_input("Bela çözen 5'e bir görev ver veya soru sor..."):
             <div class="husnu-loader">
                 <span class="blast-emoji">💥</span>
                 <span class="gun-emoji">🔫</span>
-                <span class="husnu-text">Yedi Bela Hüsnü Düşünüyor...</span>
+                <span class="husnu-text">Bela Çözen 5 Düşünüyor...</span>
             </div>
             """,
             unsafe_allow_html=True,
