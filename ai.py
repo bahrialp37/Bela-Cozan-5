@@ -1,10 +1,45 @@
+import json
 import time
+from pathlib import Path
 import streamlit as st
 from google import genai
 from google.genai import types
 from groq import Groq
 
 st.set_page_config(page_title="Bela Çözen 5", page_icon="🏴‍☠️")
+
+GECMIS_DOSYASI = Path("sohbet_gecmisi.json")
+
+
+def gecmisi_yukle():
+    if not GECMIS_DOSYASI.exists():
+        return []
+    try:
+        veri = json.loads(GECMIS_DOSYASI.read_text(encoding="utf-8"))
+        return veri if isinstance(veri, list) else []
+    except Exception:
+        return []
+
+
+def gecmisi_kaydet(mesajlar):
+    kaydedilecek = []
+    for m in mesajlar:
+        icerik = m.get("content", "")
+        if m.get("image_bytes") and "[Görsel yüklendi]" not in icerik:
+            icerik = f"[Görsel yüklendi] {icerik}".strip()
+        kaydedilecek.append({
+            "role": m.get("role", "user"),
+            "content": icerik,
+            "meta": m.get("meta", ""),
+        })
+    try:
+        GECMIS_DOSYASI.write_text(
+            json.dumps(kaydedilecek, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+    except Exception:
+        pass
+
 
 st.markdown("""
     <style>
@@ -230,13 +265,31 @@ def get_clients():
 
 gemini_client, groq_client = get_clients()
 
+if "messages" not in st.session_state:
+    st.session_state.messages = gecmisi_yukle()
+if "cooldowns" not in st.session_state:
+    st.session_state.cooldowns = {}
+
 with st.sidebar:
     st.markdown("### 🛠️ Atölye Kontrolü")
     st.write(f"Gemini Anahtarı: {'✅ Aktif' if gemini_client else '❌ Bulunamadı'}")
     st.write(f"Groq Anahtarı: {'✅ Aktif' if groq_client else '❌ Bulunamadı'}")
+    st.write(f"Kayıtlı Mesaj: {len(st.session_state.messages)}")
+
+    with st.expander("📜 Eski Sohbetleri Gör"):
+        if not st.session_state.messages:
+            st.caption("Henüz kayıtlı sohbet yok.")
+        else:
+            for idx, m in enumerate(st.session_state.messages, start=1):
+                rol_etiket = "Öğrenci" if m.get("role") == "user" else "Bela Çözen 5"
+                ozet = (m.get("content") or "").replace("\n", " ")[:90]
+                st.markdown(f"**{idx}. {rol_etiket}:** {ozet}")
+
     if st.button("🗑️ Sohbeti Temizle", use_container_width=True):
         st.session_state.messages = []
         st.session_state.cooldowns = {}
+        if GECMIS_DOSYASI.exists():
+            GECMIS_DOSYASI.unlink()
         st.rerun()
 
 sistem_komutu = """Senin adın "Bela Çözen 5". Ortaokul düzeyindeki öğrencilere, özellikle TEKNOFEST ve MEB Robot Yarışması'na hazırlanan robotik takımı öğrencilerine Arduino programlamayı öğreten heyecanlı, sabırlı ve bilge bir yapay zeka asistanısın.
@@ -271,11 +324,6 @@ MODEL_SIRASI = [
     ("groq", "openai/gpt-oss-120b"),
     ("groq", "openai/gpt-oss-20b"),
 ]
-
-if "messages" not in st.session_state:
-    st.session_state.messages = []
-if "cooldowns" not in st.session_state:
-    st.session_state.cooldowns = {}
 
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
@@ -416,6 +464,7 @@ if girdi:
         "image_bytes": gorsel_bayt,
         "image_mime": gorsel_mime,
     })
+    gecmisi_kaydet(st.session_state.messages)
 
     son_mesajlar = st.session_state.messages[-6:]
 
@@ -442,3 +491,4 @@ if girdi:
         "content": full_response,
         "meta": meta_bilgi,
     })
+    gecmisi_kaydet(st.session_state.messages)
