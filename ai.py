@@ -1,4 +1,5 @@
 import json
+import re
 import time
 from pathlib import Path
 import streamlit as st
@@ -9,6 +10,29 @@ from groq import Groq
 st.set_page_config(page_title="Bela Çözen 5", page_icon="🏴‍☠️")
 
 GECMIS_DOSYASI = Path("sohbet_gecmisi.json")
+
+
+def konu_basligi_cikar(metin: str, gorsel_var: bool = False) -> str:
+    temiz = re.sub(r"\s+", " ", (metin or "").replace("[Görsel yüklendi]", "")).strip()
+    if not temiz:
+        return "Görsel / Devre İncelemesi" if gorsel_var else "Genel Arduino Konusu"
+
+    # Gereksiz selamlama ve dolgu kelimelerini temizle
+    temiz = re.sub(
+        r"^(merhaba|selam|hocam|bela çözen|lütfen|bana|yardım et|yardımcı olur musun)[,!\.\s]*",
+        "",
+        temiz,
+        flags=re.IGNORECASE,
+    ).strip()
+
+    # İlk cümleyi veya soru öbeğini al
+    ilk_parca = re.split(r"[.!?\n]", temiz)[0].strip()
+    kelimeler = ilk_parca.split()
+    baslik = " ".join(kelimeler[:6])
+    if len(kelimeler) > 6:
+        baslik += "..."
+
+    return baslik[:45].capitalize() if baslik else "Arduino Konusu"
 
 
 def gecmisi_yukle():
@@ -31,6 +55,7 @@ def gecmisi_kaydet(mesajlar):
             "role": m.get("role", "user"),
             "content": icerik,
             "meta": m.get("meta", ""),
+            "topic": m.get("topic", ""),
         })
     try:
         GECMIS_DOSYASI.write_text(
@@ -269,25 +294,46 @@ if "messages" not in st.session_state:
     st.session_state.messages = gecmisi_yukle()
 if "cooldowns" not in st.session_state:
     st.session_state.cooldowns = {}
+if "secili_konu_idx" not in st.session_state:
+    st.session_state.secili_konu_idx = None
 
 with st.sidebar:
     st.markdown("### 🛠️ Atölye Kontrolü")
     st.write(f"Gemini Anahtarı: {'✅ Aktif' if gemini_client else '❌ Bulunamadı'}")
     st.write(f"Groq Anahtarı: {'✅ Aktif' if groq_client else '❌ Bulunamadı'}")
-    st.write(f"Kayıtlı Mesaj: {len(st.session_state.messages)}")
 
-    with st.expander("📜 Eski Sohbetleri Gör"):
-        if not st.session_state.messages:
-            st.caption("Henüz kayıtlı sohbet yok.")
+    konu_listesi = [
+        (i, m.get("topic") or konu_basligi_cikar(m.get("content", ""), bool(m.get("image_bytes"))))
+        for i, m in enumerate(st.session_state.messages)
+        if m.get("role") == "user"
+    ]
+    st.write(f"Kayıtlı Konu: {len(konu_listesi)}")
+
+    with st.expander("📜 Eski Sohbet Konuları"):
+        if not konu_listesi:
+            st.caption("Henüz kayıtlı konu yok.")
         else:
-            for idx, m in enumerate(st.session_state.messages, start=1):
-                rol_etiket = "Öğrenci" if m.get("role") == "user" else "Bela Çözen 5"
-                ozet = (m.get("content") or "").replace("\n", " ")[:90]
-                st.markdown(f"**{idx}. {rol_etiket}:** {ozet}")
+            for sira, (mesaj_idx, konu_adi) in enumerate(konu_listesi, start=1):
+                if st.button(f"📌 {sira}. {konu_adi}", key=f"konu_btn_{mesaj_idx}", use_container_width=True):
+                    st.session_state.secili_konu_idx = mesaj_idx
+
+    if st.session_state.secili_konu_idx is not None:
+        idx = st.session_state.secili_konu_idx
+        if 0 <= idx < len(st.session_state.messages):
+            with st.expander("📖 Seçili Konu Detayı", expanded=True):
+                secili_soru = st.session_state.messages[idx].get("content", "")
+                st.markdown(f"**Soru:** {secili_soru}")
+                if idx + 1 < len(st.session_state.messages) and st.session_state.messages[idx + 1].get("role") == "assistant":
+                    st.markdown("---")
+                    st.markdown(f"**Yanıt:** {st.session_state.messages[idx + 1].get('content', '')}")
+                if st.button("✖ Kapat", key="konu_detay_kapat", use_container_width=True):
+                    st.session_state.secili_konu_idx = None
+                    st.rerun()
 
     if st.button("🗑️ Sohbeti Temizle", use_container_width=True):
         st.session_state.messages = []
         st.session_state.cooldowns = {}
+        st.session_state.secili_konu_idx = None
         if GECMIS_DOSYASI.exists():
             GECMIS_DOSYASI.unlink()
         st.rerun()
@@ -452,6 +498,8 @@ if girdi:
     if not prompt and gorsel_bayt:
         prompt = "Bu görseli incele ve neyi kontrol etmem gerektiğini adım adım ipucu vererek anlat."
 
+    konu_basligi = konu_basligi_cikar(prompt, bool(gorsel_bayt))
+
     with st.chat_message("user"):
         if gorsel_bayt:
             st.image(gorsel_bayt, caption="Yüklenen Görsel", use_container_width=True)
@@ -461,6 +509,7 @@ if girdi:
     st.session_state.messages.append({
         "role": "user",
         "content": prompt,
+        "topic": konu_basligi,
         "image_bytes": gorsel_bayt,
         "image_mime": gorsel_mime,
     })
